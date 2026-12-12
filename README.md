@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # VITAL AI
 
 VITAL AI is a heart-health review dashboard with doctor and patient accounts. The Python backend stores user accounts and patient records in MySQL. Excel is only an optional import/export format; it is not the primary database.
@@ -68,3 +69,7 @@ Only load model bundles from trusted sources; joblib model files use Python obje
 This project is a prototype, not a certified clinical system. Before any real patient information is used, obtain an appropriate security and privacy review and implement the required operational controls, including HTTPS, database encryption at rest, a shared production rate-limit store (for example Redis via `RATE_LIMIT_STORAGE_URI`), database backups, audit logging, monitoring, account recovery, and applicable healthcare compliance safeguards. The default in-memory rate limiter is intended only for local development. Do not expose Flask's development server directly to the internet.
 
 The dashboard's biomarker flags are review prompts, not diagnoses or validated heart-disease predictions. The assistant uses local rule-based responses rather than a medical diagnosis model. Voice recognition may use the browser's speech service; use fictional or de-identified data only.
+=======
+# VitalsAI
+hackathon project
+>>>>>>> 0a3c71e0befb5b3d7f351ad4eecc01eae00e87b0
