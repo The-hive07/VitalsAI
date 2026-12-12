@@ -1,0 +1,118 @@
+{
+  "task": "Predict the dataset-supplied Condition label from the nine biomarker columns.",
+  "clinical_use": "Not a diagnosis, medical decision tool, or heart-disease predictor.",
+  "evaluation_limitations": "The held-out rows come from this same CSV. The supplied labels may be derived from marker ranges, so these metrics are not independent or clinical validation.",
+  "dataset_rows": 25000,
+  "train_rows": 20000,
+  "test_rows": 5000,
+  "random_state": 42,
+  "stratified_test_split": 0.2,
+  "class_counts": {
+    "Anemia": 868,
+    "Diabetes": 3052,
+    "Fit": 18000,
+    "High_Cholesterol": 1323,
+    "Hypertension": 1757
+  },
+  "test_class_counts": {
+    "Anemia": 174,
+    "Diabetes": 610,
+    "Fit": 3600,
+    "High_Cholesterol": 265,
+    "Hypertension": 351
+  },
+  "majority_class_baseline_accuracy": 0.72,
+  "accuracy": 1.0,
+  "balanced_accuracy": 1.0,
+  "macro_f1": 1.0,
+  "per_class": {
+    "Anemia": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 174
+    },
+    "Diabetes": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 610
+    },
+    "Fit": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 3600
+    },
+    "High_Cholesterol": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 265
+    },
+    "Hypertension": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 351
+    }
+  },
+  "confusion_matrix_labels": [
+    "Anemia",
+    "Diabetes",
+    "Fit",
+    "High_Cholesterol",
+    "Hypertension"
+  ],
+  "confusion_matrix": [
+    [
+      174,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      610,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      3600,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      265,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      351
+    ]
+  ],
+  "features": [
+    "Blood_glucose",
+    "HbA1C",
+    "Systolic_BP",
+    "Diastolic_BP",
+    "LDL",
+    "HDL",
+    "Triglycerides",
+    "Haemoglobin",
+    "MCV"
+  ],
+  "target": "Condition",
+  "model": "ExtraTreesClassifier",
+  "scikit_learn_version": "1.10.0"
+}

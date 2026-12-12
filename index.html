@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VITAL AI - Heart Risk Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.7-9.4-9.1C.9 8.1 2.7 4.8 6.1 4.1c2.2-.5 4.2.5 5.9 2.4 1.7-1.9 3.7-2.9 5.9-2.4 3.4.7 5.2 4 4.5 7.8C20.5 16.3 12 21 12 21Z"/><path class="pulse" d="M3.5 12h4l1.7-3.4 3 7.2 2.1-4.2h5.8"/></svg>
+      </div>
+      <div>
+        <strong>VITAL</strong><span>AI</span>
+      </div>
+    </div>
+
+    <nav class="nav-list" aria-label="Main navigation">
+      <button class="nav-item active" type="button" data-page="overview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" type="button" data-page="patients">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>
+        Patients
+      </button>
+      <button class="nav-item" type="button" data-page="riskAnalysis">
+        <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 16 4-4 3 3 5-7"/></svg>
+        Risk Analysis
+      </button>
+      <button class="nav-item" type="button" data-page="reports">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>
+        Reports
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <button class="nav-item doctor-only" type="button" data-page="settings" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2H12.2V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L7.4 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H6v-2.6h.2a1.7 1.7 0 0 0 1.6-1A1.7 1.7 0 0 0 7.5 8l-.1-.1L9.2 6l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.2H15v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 8l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14H21a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+        Settings
+      </button>
+      <div class="user-card">
+        <div class="avatar" id="sidebarAvatar">D</div>
+        <div><strong id="sidebarUserName">Dr The-Hive</strong><span id="sidebarUserRole">Doctor</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar hero">
+      <div>
+        <p class="eyebrow"><svg class="heart-pulse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/><path d="M4.8 12h4l1.4-2.8 2.4 5.6 1.8-3.1h4.8"/></svg> Biomarker-led health review</p>
+        <h1 id="pageTitle">Heart Health Overview</h1>
+      </div>
+      <div class="top-actions">
+        <button class="agent-button" id="openAgentBtn" type="button">
+          <span class="agent-status"></span>
+          VITAL se poochhein
+        </button>
+        <button class="icon-button" type="button" aria-label="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          <span class="notification-dot"></span>
+        </button>
+        <button class="primary-button doctor-only" id="addPatientBtn" type="button" hidden>
+          <span>♡</span> Patient check-in
+        </button>
+      </div>
+    </header>
+
+    <section class="content app-page" id="overviewPage">
+      <div class="notice-banner"><strong>Public dashboard</strong><span>Public biomarker and review summaries are available here.</span><button class="doctor-only" type="button" data-page="settings" hidden>Import dataset</button></div>
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-icon blue"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg></div>
+          <div><span>Loaded records</span><strong id="totalPatients">0</strong><small>Current dataset</small></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon red"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.4-9.1C.9 8.1 2.7 4.8 6.1 4.1c2.2-.5 4.2.5 5.9 2.4 1.7-1.9 3.7-2.9 5.9-2.4 3.4.7 5.2 4 4.5 7.8C20.5 16.3 12 21 12 21Z"/><path d="M3.5 12h4l1.7-3.4 3 7.2 2.1-4.2h5.8"/></svg></div>
+          <div><span>Multiple flags</span><strong id="highRisk">0</strong><small>Review priority</small></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div><span>Some flags</span><strong id="reviewCount">0</strong><small>Check clinical context</small></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon green"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 1-16 0"/><path d="M4 11h16M12 3v16"/><circle cx="12" cy="11" r="3"/></svg></div>
+          <div><span>Missing data</span><strong id="avgRisk">0</strong><small>Across loaded records</small></div>
+        </article>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="panel table-panel">
+          <div class="panel-header">
+            <div>
+              <h2>Patient review list</h2>
+              <p>Sorted by rule-based review priority</p>
+            </div>
+            <div class="table-actions">
+              <label class="search-box">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input id="searchInput" type="search" placeholder="Search Patient or Record ID" />
+              </label>
+              <button class="filter-button" id="filterButton" type="button">
+                <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                Filter
+              </button>
+            </div>
+          </div>
+
+          <div class="risk-tabs" role="tablist">
+            <button class="risk-tab active" data-filter="all" type="button">All <span id="allCount">8</span></button>
+            <button class="risk-tab" data-filter="High" type="button">Multiple flags <span id="tabHighCount">0</span></button>
+            <button class="risk-tab" data-filter="Moderate" type="button">Some flags <span id="tabModerateCount">0</span></button>
+            <button class="risk-tab" data-filter="Low" type="button">No flags <span id="tabLowCount">0</span></button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Patient</th><th>Age / Sex</th><th>Blood pressure</th><th>LDL-C / HDL-C</th><th>Dataset label</th><th>Review flags</th><th></th></tr>
+              </thead>
+              <tbody id="patientRows"></tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <span id="showingText">Showing 1–6 of 8 patients</span>
+            <div class="pagination" id="patientPagination"></div>
+          </div>
+        </section>
+
+        <aside class="side-column">
+          <section class="panel chart-panel">
+            <div class="panel-header compact">
+              <div><h2>Review priority</h2><p>Rule-based flags, not risk probability</p></div>
+              <button class="more" type="button" aria-label="More options">•••</button>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut"><div><strong>0</strong><span>records</span></div></div>
+              <div class="chart-legend">
+                <div><i class="low-dot"></i><span>No flags</span><strong id="lowCount">0</strong></div>
+                <div><i class="moderate-dot"></i><span>Some flags</span><strong id="moderateCount">0</strong></div>
+                <div><i class="high-dot"></i><span>Multiple flags</span><strong id="highCount">0</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel biomarker-panel">
+            <div class="panel-header compact">
+              <div><h2>Priority flags</h2><p>Biomarker and measurement prompts</p></div>
+              <span class="alert-count" id="alertCount">0 flagged</span>
+            </div>
+            <div class="alert-list" id="alertList"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="content app-page" id="patientsPage" hidden>
+      <div class="page-heading"><div><p class="eyebrow">Patient management</p><h2>Patient records</h2><p>Open a record for its demographics, reported concerns, available biomarkers, missing fields, and transparent review flags.</p></div><button class="primary-button doctor-only" type="button" data-open-add hidden>♡ Patient check-in</button></div>
+      <div class="panel page-table"><div class="table-actions page-search"><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="patientsSearch" type="search" placeholder="Search name or record ID" /></label></div><div class="table-wrap"><table><thead><tr><th>Patient</th><th>Age / Sex</th><th>Blood pressure</th><th>LDL-C / HDL-C</th><th>Dataset label</th><th>Review flags</th><th></th></tr></thead><tbody id="allPatientRows"></tbody></table></div><div class="table-footer"><span id="directoryShowingText">No records</span><div class="pagination" id="directoryPagination"></div></div></div>
+    </section>
+
+    <section class="content app-page" id="riskAnalysisPage" hidden>
+      <div class="page-heading"><div><p class="eyebrow">Dataset comparison</p><h2>Patient health comparison</h2><p>Enter a name and measurements to compare them with aggregate values from the loaded dataset.</p></div></div>
+      <section class="panel reference-panel">
+        <h3>Enter patient details</h3>
+        <p>Measurements are held in this browser session and are not saved. Enter any available values with the units shown.</p>
+        <form id="riskProfileForm" class="risk-profile-form">
+          <div class="risk-input-grid">
+            <label>Patient name<input name="name" type="text" maxlength="150" autocomplete="off" required /></label>
+            <label>Blood glucose (mg/dL)<input name="glucose" type="number" min="0" max="1500" step="any" /></label>
+            <label>HbA1c (%)<input name="hba1c" type="number" min="0" max="30" step="any" /></label>
+            <label>Systolic BP (mmHg)<input name="systolic" type="number" min="50" max="300" step="any" /></label>
+            <label>Diastolic BP (mmHg)<input name="diastolic" type="number" min="20" max="200" step="any" /></label>
+            <label>LDL (mg/dL)<input name="ldl" type="number" min="0" max="1000" step="any" /></label>
+            <label>HDL (mg/dL)<input name="hdl" type="number" min="0" max="500" step="any" /></label>
+            <label>Triglycerides (mg/dL)<input name="triglycerides" type="number" min="0" max="5000" step="any" /></label>
+            <label>Haemoglobin (g/dL)<input name="hemoglobin" type="number" min="0" max="40" step="any" /></label>
+            <label>MCV (fL)<input name="mcv" type="number" min="0" max="300" step="any" /></label>
+          </div>
+          <div class="risk-form-actions">
+            <button class="primary-button" type="submit">Show comparison</button>
+            <p id="riskProfileStatus" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+      <section class="panel reference-panel risk-dashboard" id="riskDashboard" hidden>
+        <div class="risk-dashboard-header">
+          <div><h3 id="riskDashboardTitle"></h3><p id="riskDatasetSummary"></p></div>
+          <label>Compare measure<select id="riskMetricSelect"></select></label>
+        </div>
+        <div class="profile-grid risk-patient-measures" id="riskPatientMeasures"></div>
+        <div class="risk-chart-wrap">
+          <svg id="riskComparisonChart" role="img" aria-live="polite"></svg>
+        </div>
+        <div class="profile-grid risk-comparison-stats" id="riskComparisonStats"></div>
+        <p class="disclaimer">This descriptive comparison shows where the entered value falls within this dataset. It is not a clinical reference range, diagnosis, validated risk score, or comparison against a matched population.</p>
+      </section>
+      <div class="clinical-warning"><strong>Dataset limitation:</strong> The described Excel target (Fit, Anemia, Hypertension, Diabetes, High Cholesterol) is not a heart-disease outcome, and the listed columns do not include age or sex. This app can show supplied class labels and biomarker flags, but cannot claim to predict heart disease from that target. Train/evaluate a cardiac model only with an appropriate, clinically reviewed cardiovascular outcome dataset.</div>
+      <div class="clinical-warning"><strong>Urgent symptoms?</strong> New or severe chest pressure/pain, shortness of breath, fainting, or stroke symptoms need emergency assessment now. Do not use this tool to triage emergencies.</div>
+      <div class="info-grid">
+        <article class="panel info-card"><span class="info-kicker">Coronary artery disease</span><h3>Arteries supplying the heart</h3><p>Usually develops as plaque narrows coronary arteries. Risk is shaped by age, blood pressure, cholesterol, diabetes, tobacco use, kidney disease, and family history. Diagnosis may require clinical assessment, ECG, imaging, or other tests.</p></article>
+        <article class="panel info-card"><span class="info-kicker">Heart failure</span><h3>Pumping or filling impairment</h3><p>May cause breathlessness, reduced exercise tolerance, leg swelling, or rapid weight gain. BNP/NT-proBNP can support evaluation in context; examination, imaging such as echocardiography, and other tests are needed to diagnose.</p></article>
+        <article class="panel info-card"><span class="info-kicker">Arrhythmias</span><h3>Abnormal heart rhythms</h3><p>Palpitations, dizziness, fainting, or breathlessness can have many causes. ECG and sometimes longer rhythm monitoring are used. Lipid and glucose values do not diagnose an arrhythmia.</p></article>
+        <article class="panel info-card"><span class="info-kicker">Valve disease</span><h3>Heart valve narrowing or leakage</h3><p>Can be asymptomatic or cause breathlessness, chest discomfort, or fainting. A clinician may detect a murmur; echocardiography is commonly used to assess valve structure and function.</p></article>
+      </div>
+      <section class="panel reference-panel"><h3>What the available inputs can—and cannot—tell you</h3><div class="reference-columns">
+        <div><h4>Risk-factor signals</h4><ul><li><b>LDL-C, non-HDL-C, ApoB:</b> atherogenic lipoproteins; interpret with the full lipid profile and clinical history.</li><li><b>Blood pressure:</b> repeated, correctly measured readings matter; one reading is not a diagnosis.</li><li><b>HbA1c / glucose:</b> help assess diabetes; confirm and interpret with clinical standards.</li><li><b>Triglycerides:</b> interpret with fasting status and the complete lipid profile.</li><li><b>Age, sex, smoking, family history:</b> inform risk assessment but do not determine an individual's outcome.</li></ul></div>
+        <div><h4>Biomarkers that answer different questions</h4><ul><li><b>Troponin:</b> used to evaluate possible acute heart-muscle injury with symptoms, ECG, and serial testing—not routine long-term risk screening.</li><li><b>BNP / NT-proBNP:</b> support evaluation of suspected heart failure; not stand-alone diagnosis.</li><li><b>hs-CRP:</b> may refine prevention discussions in selected cases; nonspecific and affected by inflammation.</li><li><b>HDL-C and triglycerides:</b> belong in the overall lipid/metabolic picture; isolated values are not a disease diagnosis.</li><li><b>Haemoglobin and MCV:</b> require the lab's reference range and clinical context; this prototype does not independently classify anemia from them.</li></ul></div>
+      </div><p class="disclaimer">This prototype uses transparent review flags only. It does not calculate a validated 10-year ASCVD/heart-disease probability, establish a diagnosis, or recommend medication. Use locally applicable guidelines and clinician judgment.</p></section>
+    </section>
+
+    <section class="content app-page" id="reportsPage" hidden>
+      <div class="page-heading"><div><p class="eyebrow">Dataset summary</p><h2>Reports</h2><p>Summaries are computed from records authorized for your account.</p></div><button id="exportExcelBtn" class="secondary-button doctor-only" type="button" hidden>Export Excel report</button></div>
+      <div class="stats-grid report-stats"><article class="stat-card"><div><span>Loaded records</span><strong id="reportTotal">0</strong><small>Current dataset</small></div></article><article class="stat-card"><div><span>With multiple flags</span><strong id="reportHigh">0</strong><small>Manual review suggested</small></div></article><article class="stat-card"><div><span>Missing fields</span><strong id="reportMissing">0</strong><small>Cannot assess absent values</small></div></article><article class="stat-card"><div><span>Dataset source</span><strong id="datasetSource">MySQL</strong><small>Server database</small></div></article></div>
+      <section class="panel reference-panel"><h3>Labels supplied by the dataset</h3><p class="target-disclaimer">Existing labels are shown exactly as imported. They are dataset labels, not diagnoses or AI predictions.</p><div id="targetSummary" class="target-summary"></div></section>
+      <section class="panel reference-panel"><h3>Descriptive biomarker profiles by supplied label</h3><p>Median values summarize the loaded records in each label group; n shows how many non-missing values were available. These are descriptive patterns in this dataset, not causes, diagnoses, or predictions of future heart disease.</p><div id="conditionMarkerSummary" class="condition-profile-grid"></div></section>
+      <section class="panel reference-panel"><h3>Interpretation and limitations</h3><p>This report is descriptive, not a population study or a clinical prediction model. The dataset has no future heart-disease outcomes or follow-up dates, so it cannot train or validate a future heart-disease predictor. Imported records replace the current doctor's record set by default unless append mode is selected. Verify column mapping, units, dates, duplicates, and data quality before interpreting any summary.</p></section>
+    </section>
+
+    <section class="content app-page doctor-only" id="settingsPage" hidden>
+      <div class="page-heading"><div><p class="eyebrow">Data management</p><h2>MySQL database</h2><p>Patient records and account mappings are stored by the Python backend. Database credentials stay on the server and are never entered in this page.</p></div><button id="testDatabaseBtn" class="secondary-button" type="button">Test database connection</button></div>
+      <div id="legacyMigrationPanel" class="legacy-migration panel" hidden>
+        <div><h3>Legacy browser-saved records</h3><p id="legacyMigrationStatus" role="status">No migration status available.</p></div>
+        <button id="migrateLegacyBtn" class="secondary-button" type="button">Import legacy records into MySQL</button>
+      </div>
+      <section class="panel import-panel"><h3>Import CSV or Excel data into MySQL</h3><p>CSV and Excel are import formats, not the database. The health-markers CSV structure is supported: Blood_glucose, HbA1C, Systolic_BP, Diastolic_BP, LDL, HDL, Triglycerides, Haemoglobin, MCV, and Condition. Since it has no patient IDs, names, age, or sex, rows get neutral record IDs/names and those demographic fields stay unknown. Condition values are preserved as supplied dataset labels—not heart-disease outcomes or AI predictions. Verify units (glucose and lipids mg/dL; BP mmHg; HbA1c %; haemoglobin g/dL; MCV fL). Missing values remain unknown—not normal.</p>
+        <div class="import-controls"><label class="file-picker">Choose CSV or Excel file<input type="file" id="datasetFile" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" /></label><button id="templateDownloadBtn" class="secondary-button" type="button">Download Excel template</button><label>Import mode<select id="importMode"><option value="replace">Replace current records</option><option value="append">Append to current records</option></select></label></div>
+        <p id="databaseStatus" role="status">Database connection has not been tested.</p>
+        <p id="importStatus" role="status">No file selected.</p>
+      </section>
+      <div class="clinical-warning privacy-warning"><strong>Deployment note:</strong> Authentication and role checks are provided by this backend, but production clinical use still requires HTTPS, appropriate privacy/compliance review, backups, audit logging, and operational security controls. Use synthetic data until approved.</div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div><p class="eyebrow">Heart health check-in</p><h2 id="modalTitle">Tell us what’s going on</h2></div>
+        <button class="close-button" id="closeModal" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="patientForm">
+        <div class="form-grid">
+          <p class="form-intro">Share the patient's concern and any recent measurements available. Leave unknown fields blank. Saving creates a patient record in the configured MySQL database and a one-time registration code that should be shared through an approved clinic channel. This is not emergency care or a diagnosis.</p>
+          <label>Your name<input name="name" required placeholder="Name" /></label>
+          <label>Age<input name="age" type="number" min="18" max="120" placeholder="Age in years" required /></label>
+          <label>Sex (if relevant to your care)<select name="sex"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Transgender</option></select></label>
+          <label>Country<select id="countrySelect" name="country" autocomplete="country-name"><option value="">Select country (optional)</option><option>Afghanistan</option><option>Albania</option><option>Algeria</option><option>Andorra</option><option>Angola</option><option>Antigua and Barbuda</option><option>Argentina</option><option>Armenia</option><option>Australia</option><option>Austria</option><option>Azerbaijan</option><option>Bahamas</option><option>Bahrain</option><option>Bangladesh</option><option>Barbados</option><option>Belarus</option><option>Belgium</option><option>Belize</option><option>Benin</option><option>Bhutan</option><option>Bolivia</option><option>Bosnia and Herzegovina</option><option>Botswana</option><option>Brazil</option><option>Brunei</option><option>Bulgaria</option><option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cambodia</option><option>Cameroon</option><option>Canada</option><option>Central African Republic</option><option>Chad</option><option>Chile</option><option>China</option><option>Colombia</option><option>Comoros</option><option>Congo (Congo-Brazzaville)</option><option>Costa Rica</option><option>Côte d'Ivoire</option><option>Croatia</option><option>Cuba</option><option>Cyprus</option><option>Czechia</option><option>Democratic Republic of the Congo</option><option>Denmark</option><option>Djibouti</option><option>Dominica</option><option>Dominican Republic</option><option>Ecuador</option><option>Egypt</option><option>El Salvador</option><option>Equatorial Guinea</option><option>Eritrea</option><option>Estonia</option><option>Eswatini</option><option>Ethiopia</option><option>Fiji</option><option>Finland</option><option>France</option><option>Gabon</option><option>Gambia</option><option>Georgia</option><option>Germany</option><option>Ghana</option><option>Greece</option><option>Grenada</option><option>Guatemala</option><option>Guinea</option><option>Guinea-Bissau</option><option>Guyana</option><option>Haiti</option><option>Holy See</option><option>Honduras</option><option>Hungary</option><option>Iceland</option><option>India</option><option>Indonesia</option><option>Iran</option><option>Iraq</option><option>Ireland</option><option>Israel</option><option>Italy</option><option>Jamaica</option><option>Japan</option><option>Jordan</option><option>Kazakhstan</option><option>Kenya</option><option>Kiribati</option><option>Kuwait</option><option>Kyrgyzstan</option><option>Laos</option><option>Latvia</option><option>Lebanon</option><option>Lesotho</option><option>Liberia</option><option>Libya</option><option>Liechtenstein</option><option>Lithuania</option><option>Luxembourg</option><option>Madagascar</option><option>Malawi</option><option>Malaysia</option><option>Maldives</option><option>Mali</option><option>Malta</option><option>Marshall Islands</option><option>Mauritania</option><option>Mauritius</option><option>Mexico</option><option>Micronesia</option><option>Moldova</option><option>Monaco</option><option>Mongolia</option><option>Montenegro</option><option>Morocco</option><option>Mozambique</option><option>Myanmar</option><option>Namibia</option><option>Nauru</option><option>Nepal</option><option>Netherlands</option><option>New Zealand</option><option>Nicaragua</option><option>Niger</option><option>Nigeria</option><option>North Korea</option><option>North Macedonia</option><option>Norway</option><option>Oman</option><option>Pakistan</option><option>Palau</option><option>Palestine</option><option>Panama</option><option>Papua New Guinea</option><option>Paraguay</option><option>Peru</option><option>Philippines</option><option>Poland</option><option>Portugal</option><option>Qatar</option><option>Romania</option><option>Russia</option><option>Rwanda</option><option>Saint Kitts and Nevis</option><option>Saint Lucia</option><option>Saint Vincent and the Grenadines</option><option>Samoa</option><option>San Marino</option><option>Sao Tome and Principe</option><option>Saudi Arabia</option><option>Senegal</option><option>Serbia</option><option>Seychelles</option><option>Sierra Leone</option><option>Singapore</option><option>Slovakia</option><option>Slovenia</option><option>Solomon Islands</option><option>Somalia</option><option>South Africa</option><option>South Korea</option><option>South Sudan</option><option>Spain</option><option>Sri Lanka</option><option>Sudan</option><option>Suriname</option><option>Sweden</option><option>Switzerland</option><option>Syria</option><option>Tajikistan</option><option>Tanzania</option><option>Thailand</option><option>Timor-Leste</option><option>Togo</option><option>Tonga</option><option>Trinidad and Tobago</option><option>Tunisia</option><option>Turkey</option><option>Turkmenistan</option><option>Tuvalu</option><option>Uganda</option><option>Ukraine</option><option>United Arab Emirates</option><option>United Kingdom</option><option>United States</option><option>Uruguay</option><option>Uzbekistan</option><option>Vanuatu</option><option>Venezuela</option><option>Vietnam</option><option>Yemen</option><option>Zambia</option><option>Zimbabwe</option><option>Other / not listed</option></select></label>
+          <label>State / region<select id="regionSelect" name="regionOption" disabled><option value="">Select a country first</option></select><input id="regionInput" name="region" autocomplete="address-level1" placeholder="Optional; no street address" hidden /><small id="regionHint" class="field-hint">Choose a country to load its region list.</small></label>
+          <label>What problem or concern brings you in?<textarea name="problem" rows="3" placeholder="Tell us what you’re experiencing or worried about..." required></textarea></label>
+          <label>When did it start?<select name="onset"><option value="">Not sure / not applicable</option><option>Today</option><option>Within the last week</option><option>More than a week ago</option><option>Ongoing / recurring</option></select></label>
+          <fieldset class="checkin-fieldset"><legend>Are you experiencing any of these now?</legend>
+            <label><input type="checkbox" name="symptoms" value="Chest discomfort or pain" /> Chest discomfort or pain</label>
+            <label><input type="checkbox" name="symptoms" value="Shortness of breath" /> Shortness of breath</label>
+            <label><input type="checkbox" name="symptoms" value="Palpitations" /> Palpitations / racing heartbeat</label>
+            <label><input type="checkbox" name="symptoms" value="Fainting or dizziness" /> Fainting or dizziness</label>
+            <label><input type="checkbox" name="symptoms" value="Leg or ankle swelling" /> Leg or ankle swelling</label>
+          </fieldset>
+          <fieldset class="checkin-fieldset"><legend>Have you been told you have any of these?</legend>
+            <label><input type="checkbox" name="conditions" value="High blood pressure" /> High blood pressure</label>
+            <label><input type="checkbox" name="conditions" value="Diabetes" /> Diabetes</label>
+            <label><input type="checkbox" name="conditions" value="Heart disease" /> Heart disease</label>
+            <label><input type="checkbox" name="conditions" value="Kidney disease" /> Kidney disease</label>
+          </fieldset>
+          <p class="form-section-title">Family history and diet (optional; helps contextualize the report)</p>
+          <label>Family history of early heart disease<select name="family"><option value="">Unknown / prefer not to say</option><option value="0">No</option><option value="1">Yes</option></select></label>
+          <label>Relative and approximate age at diagnosis<textarea name="familyHistoryDetails" rows="2" placeholder="For example: parent, approximate age; optional"></textarea></label>
+          <label>Usual eating pattern<select name="dietPattern"><option value="">Not provided</option><option>DASH-style</option><option>Mediterranean-style</option><option>Mostly plant-based</option><option>Mixed / other</option></select></label>
+          <label>Fruit and vegetable servings per day<input name="fruitVegServings" type="number" min="0" max="30" step="1" placeholder="Optional estimate" /></label>
+          <label>Salty / high-sodium foods<select name="sodiumFrequency"><option value="">Not provided</option><option>Rarely</option><option>Some days</option><option>Most days</option></select></label>
+          <label>High saturated-fat foods<select name="saturatedFatFrequency"><option value="">Not provided</option><option>Rarely</option><option>Some days</option><option>Most days</option></select></label>
+          <label>Sugary drinks<select name="sugaryDrinkFrequency"><option value="">Not provided</option><option>Rarely</option><option>Some days</option><option>Most days</option></select></label>
+          <p class="form-section-title">Biomarkers and measurements (optional; enter results with units)</p>
+          <label>Blood pressure (systolic)<input name="systolic" type="number" min="50" max="300" placeholder="Optional, mmHg" /></label>
+          <label>Blood pressure (diastolic)<input name="diastolic" type="number" min="20" max="200" placeholder="Optional, mmHg" /></label>
+          <label>LDL cholesterol<input name="ldl" type="number" min="0" max="1000" placeholder="Optional, mg/dL" /></label>
+          <label>HDL cholesterol<input name="hdl" type="number" min="0" max="500" placeholder="Optional, mg/dL" /></label>
+          <label>Triglycerides<input name="triglycerides" type="number" min="0" max="5000" placeholder="Optional, mg/dL" /></label>
+          <label>Blood glucose<input name="glucose" type="number" min="0" max="1500" placeholder="Optional, mg/dL" /></label>
+          <label>HbA1c<input name="hba1c" type="number" step="0.1" min="0" max="30" placeholder="Optional, %" /></label>
+          <label>Hemoglobin<input name="hemoglobin" type="number" step="0.1" min="0" max="40" placeholder="Optional, g/dL" /></label>
+          <label>MCV<input name="mcv" type="number" step="0.1" min="0" max="300" placeholder="Optional, fL" /></label>
+          <label>BMI<input name="bmi" type="number" step="0.1" min="0" max="100" placeholder="Optional" /></label>
+          <label>Current tobacco use<select name="smoker"><option value="">Unknown / prefer not to say</option><option value="0">No</option><option value="1">Yes</option></select></label>
+          <div class="emergency-note"><strong>Emergency warning:</strong> If you have severe chest pain, severe trouble breathing, fainting, or sudden face/arm weakness or speech trouble, call your local emergency number now. Do not wait for this report.</div>
+        </div>
+        <p id="patientSaveStatus" class="save-status" role="status"></p>
+        <div class="modal-footer">
+          <button class="secondary-button" id="cancelModal" type="button">Cancel</button>
+          <button class="primary-button" id="savePatientBtn" type="submit">Save to MySQL</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop registration-backdrop" id="registrationBackdrop" aria-hidden="true">
+    <section class="modal registration-modal" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
+      <div class="modal-header">
+        <div><p class="eyebrow">Patient record</p><h2 id="registrationTitle">Patient record nahi mila</h2></div>
+        <button class="close-button" id="closeRegistrationBtn" type="button" aria-label="Band karein">×</button>
+      </div>
+      <div class="registration-content">
+        <p><strong id="registrationPatientName">Yeh patient</strong> <span id="registrationSummary">aapke authorized records mein nahi mila.</span></p>
+      </div>
+      <div class="modal-footer">
+        <button class="primary-button" id="dismissRegistrationBtn" type="button">Theek hai</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="profileBackdrop" aria-hidden="true">
+    <section class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+      <div class="modal-header"><div><p class="eyebrow">Record detail</p><h2 id="profileTitle">Patient profile</h2></div><button class="close-button" id="closeProfile" type="button" aria-label="Close">×</button></div>
+      <div id="profileContent" class="profile-content"></div>
+      <div class="modal-footer"><button id="closeProfileFooter" class="primary-button" type="button">Done</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="inviteCodeBackdrop" aria-hidden="true">
+    <section class="modal invite-code-modal" role="dialog" aria-modal="true" aria-labelledby="inviteCodeTitle">
+      <div class="modal-header"><div><p class="eyebrow">Patient account setup</p><h2 id="inviteCodeTitle">One-time registration code</h2></div><button class="close-button" id="closeInviteCodeBtn" type="button" aria-label="Close">×</button></div>
+      <p id="inviteCodeDescription">Share this code with the patient through an approved clinic channel. It expires in seven days and can only be used once.</p>
+      <code id="inviteCodeValue" class="invite-code-value" tabindex="0"></code>
+      <p id="inviteCodeStatus" class="save-status" role="status"></p>
+      <div class="modal-footer"><button id="copyInviteCodeBtn" class="secondary-button" type="button">Copy code</button><button id="dismissInviteCodeBtn" class="primary-button" type="button">Done</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <aside class="agent-panel" id="agentPanel" aria-label="VITAL Hinglish assistant" aria-hidden="true">
+    <header class="agent-header">
+      <div class="agent-title">
+        <span class="agent-avatar">
+          <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.4-9.1C.9 8.1 2.7 4.8 6.1 4.1c2.2-.5 4.2.5 5.9 2.4 1.7-1.9 3.7-2.9 5.9-2.4 3.4.7 5.2 4 4.5 7.8C20.5 16.3 12 21 12 21Z"/><path d="M3.5 12h4l1.7-3.4 3 7.2 2.1-4.2h5.8"/></svg>
+        </span>
+        <div><strong>VITAL Assistant</strong><small><i></i> Hinglish madad · Doctor nahi</small></div>
+      </div>
+      <button class="close-button" id="closeAgentBtn" type="button" aria-label="Assistant band karein">×</button>
+    </header>
+
+    <div class="agent-context" id="agentContext">
+      <span>Workspace ka context</span>
+      <strong>Abhi koi record loaded nahi hai</strong>
+    </div>
+
+    <div class="agent-messages" id="agentMessages" role="log" aria-live="polite" aria-relevant="additions" aria-label="VITAL ke saath baatcheet">
+      <div class="agent-message assistant">
+        <span class="message-avatar">AI</span>
+        <div>
+          <p>Namaste! Main VITAL hoon. Aap Hinglish mein patient record, biomarker values, review flags ya missing information ke baare mein pooch sakte hain. Main sirf aapke account ke authorized records dekh sakti hoon. Speaker button dabakar meri female voice sun sakte hain, agar aapke browser mein available ho.</p>
+          <div class="agent-actions">
+            <button type="button" data-agent-action="priorities">Review ke liye records</button>
+            <button type="button" data-agent-action="review">Review checklist</button>
+          </div>
+          <small class="agent-disclaimer">Yeh rule-based review prompts hain, diagnosis ya validated risk score nahi.</small>
+        </div>
+      </div>
+    </div>
+
+    <form class="agent-composer" id="agentForm">
+      <div class="agent-suggestions" id="agentSuggestions">
+        <button type="button" data-query="Kis record mein sabse zyada review flags hain?">Top review flags</button>
+        <button type="button" data-query="Pehle patient ka summary do">Patient summary</button>
+        <button type="button" data-query="Blood pressure ka matlab samjhao">Result samjhao</button>
+        <button type="button" data-query="Kaunsi information missing hai?">Missing details</button>
+      </div>
+      <div class="composer-row">
+        <input id="agentInput" type="text" autocomplete="off" maxlength="500" aria-label="VITAL ko message bhejein" placeholder="Hinglish mein apna sawaal likhein..." />
+        <button id="voiceInputBtn" class="voice-control" type="button" aria-label="Awaaz se sawaal poochhein" aria-pressed="false" title="Awaaz se sawaal poochhein">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
+        </button>
+        <button id="voiceOutputBtn" class="voice-control" type="button" aria-label="Meri female awaaz chalu karein" aria-pressed="false" title="Meri female awaaz chalu karein">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </button>
+        <button type="submit" aria-label="Message bhejein" title="Message bhejein">
+          <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
+      </div>
+      <small class="agent-composer-note">Awaaz se input aapke browser ki speech service se process ho sakta hai. Sirf nakli ya pehchaan hataaye gaye data use karein.</small>
+      <small class="agent-composer-note voice-feedback" id="voiceFeedback" role="status" aria-live="polite"></small>
+      <small class="agent-composer-note">Emergency symptoms hon to apne local emergency number par call karein.</small>
+    </form>
+  </aside>
+  </div>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
