@@ -75,7 +75,31 @@
 
     <section class="content app-page" id="overviewPage">
       <div class="notice-banner"><strong>Public dashboard</strong><span>Public biomarker and review summaries are available here.</span><button class="doctor-only" type="button" data-page="settings" hidden>Import dataset</button></div>
-      <div class="stats-grid">
+      <section class="panel demo-launch-card" aria-labelledby="demoLaunchTitle">
+        <div class="demo-launch-copy">
+          <p class="demo-label">Guided walkthrough <span class="demo-badge">FICTIONAL DATA</span></p>
+          <h2 id="demoLaunchTitle">Explore a patient review workflow</h2>
+          <p>Try sample cases to see how measurements and missing information appear. This demo does not diagnose or predict heart disease.</p>
+        </div>
+        <button class="primary-button" id="startGuidedDemo" type="button">Launch guided demo</button>
+      </section>
+      <section class="panel reference-panel cvd-overview" aria-labelledby="cvdOverviewTitle">
+        <div class="cvd-overview-heading">
+          <div>
+            <h2 id="cvdOverviewTitle">Cardiovascular factors in this dataset</h2>
+            <p>Anonymous summary of measurements that may be associated with cardiovascular health. This is not a heart-disease diagnosis or prediction.</p>
+          </div>
+          <button class="primary-button" type="button" data-page="riskAnalysis">Start individual factor review</button>
+        </div>
+        <div id="cvdFactorSummary" class="cvd-factor-grid" aria-live="polite"></div>
+        <div class="cvd-condition-summary">
+          <h3>Supplied condition-label counts</h3>
+          <div id="cvdConditionCounts"></div>
+          <p>Each record has one supplied target label. These labels are not heart-disease outcomes or proof that conditions co-occur.</p>
+        </div>
+        <p class="disclaimer">Persistent high blood pressure, diabetes, and elevated LDL are established cardiovascular risk factors. This dataset has no heart-disease outcomes or follow-up, so these summaries cannot identify who has or will develop heart disease. Age, tobacco use, family history, and kidney disease are also clinically relevant but are not included in this dataset.</p>
+      </section>
+      <div class="stats-grid" hidden>
         <article class="stat-card">
           <div class="stat-icon blue"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg></div>
           <div><span>Loaded records</span><strong id="totalPatients">0</strong><small>Current dataset</small></div>
@@ -94,7 +118,7 @@
         </article>
       </div>
 
-      <div class="dashboard-grid">
+      <div class="dashboard-grid" hidden>
         <section class="panel table-panel">
           <div class="panel-header">
             <div>
@@ -162,18 +186,47 @@
     </section>
 
     <section class="content app-page" id="patientsPage" hidden>
-      <div class="page-heading"><div><p class="eyebrow">Patient management</p><h2>Patient records</h2><p>Open a record for its demographics, reported concerns, available biomarkers, missing fields, and transparent review flags.</p></div><button class="primary-button doctor-only" type="button" data-open-add hidden>♡ Patient check-in</button></div>
-      <div class="panel page-table"><div class="table-actions page-search"><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="patientsSearch" type="search" placeholder="Search name or record ID" /></label></div><div class="table-wrap"><table><thead><tr><th>Patient</th><th>Age / Sex</th><th>Blood pressure</th><th>LDL-C / HDL-C</th><th>Dataset label</th><th>Review flags</th><th></th></tr></thead><tbody id="allPatientRows"></tbody></table></div><div class="table-footer"><span id="directoryShowingText">No records</span><div class="pagination" id="directoryPagination"></div></div></div>
+      <div class="page-heading"><div><p class="eyebrow">Patient management</p><h2>Patient records</h2><p>Open a record for its demographics, reported concerns, available biomarkers, and missing fields.</p></div><button class="primary-button doctor-only" type="button" data-open-add hidden>♡ Patient check-in</button></div>
+      <div class="panel page-table"><div class="table-actions page-search"><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="patientsSearch" type="search" placeholder="Search name or record ID" /></label></div><div class="table-wrap"><table><thead><tr><th>Patient</th><th>Age / Sex</th><th>Blood pressure</th><th>LDL-C / HDL-C</th><th>Dataset label</th><th></th></tr></thead><tbody id="allPatientRows"></tbody></table></div><div class="table-footer"><span id="directoryShowingText">No records</span><div class="pagination" id="directoryPagination"></div></div></div>
     </section>
 
     <section class="content app-page" id="riskAnalysisPage" hidden>
-      <div class="page-heading"><div><p class="eyebrow">Dataset comparison</p><h2>Patient health comparison</h2><p>Enter a name and measurements to compare them with aggregate values from the loaded dataset.</p></div></div>
+      <div class="page-heading"><div><p class="eyebrow">Risk-factor review</p><h2>Patient health comparison</h2><p>Enter a name, optional age and sex, and any available measurements to see transparent review prompts and compare biomarker values with this dataset.</p></div></div>
+      <section class="panel reference-panel demo-case-panel" aria-labelledby="demoCaseTitle">
+        <div class="demo-case-heading">
+          <span class="demo-badge">FICTIONAL CASES</span>
+          <h3 id="demoCaseTitle">Walk through a sample case</h3>
+          <p>Load a prefilled example into the review form. You can change any values before submitting.</p>
+        </div>
+        <div class="demo-case-controls">
+          <label for="demoCaseSelect">Sample scenario
+            <select id="demoCaseSelect">
+              <option value="multiple-flags">Several measurements to review</option>
+              <option value="follow-up">A few measurements available</option>
+              <option value="incomplete">Sparse record with missing data</option>
+            </select>
+          </label>
+          <button class="secondary-button" id="loadDemoCase" type="button">Load sample case</button>
+        </div>
+        <p class="disclaimer">All sample values are fictional. Factor prompts are not diagnoses or a heart-disease risk score.</p>
+      </section>
       <section class="panel reference-panel">
         <h3>Enter patient details</h3>
-        <p>Measurements are held in this browser session and are not saved. Enter any available values with the units shown.</p>
+        <p>Details are held in this browser session and are not saved. Age, tobacco use, family history, and known conditions add context for transparent review prompts; sex is context only and does not change them. Enter any available measurements with the units shown.</p>
         <form id="riskProfileForm" class="risk-profile-form">
           <div class="risk-input-grid">
             <label>Patient name<input name="name" type="text" maxlength="150" autocomplete="off" required /></label>
+            <label>Age (years, optional)<input name="age" type="number" min="18" max="120" step="1" /></label>
+            <label>Sex (optional; context only)<select name="sex"><option value="">Not provided</option><option>Female</option><option>Male</option><option>Another / self-described</option><option>Prefer not to say</option></select></label>
+            <label>Current tobacco use (optional)<select name="smoker"><option value="">Unknown / not provided</option><option value="0">No</option><option value="1">Yes</option></select></label>
+            <label>Family history of early heart disease (optional)<select name="family"><option value="">Unknown / not provided</option><option value="0">No</option><option value="1">Yes</option></select></label>
+            <fieldset class="risk-condition-fieldset">
+              <legend>Previously diagnosed conditions (optional)</legend>
+              <label><input type="checkbox" name="conditions" value="High blood pressure" /> High blood pressure</label>
+              <label><input type="checkbox" name="conditions" value="Diabetes" /> Diabetes</label>
+              <label><input type="checkbox" name="conditions" value="Kidney disease" /> Kidney disease</label>
+              <label><input type="checkbox" name="conditions" value="Heart disease" /> Heart disease</label>
+            </fieldset>
             <label>Blood glucose (mg/dL)<input name="glucose" type="number" min="0" max="1500" step="any" /></label>
             <label>HbA1c (%)<input name="hba1c" type="number" min="0" max="30" step="any" /></label>
             <label>Systolic BP (mmHg)<input name="systolic" type="number" min="50" max="300" step="any" /></label>
@@ -195,14 +248,27 @@
           <div><h3 id="riskDashboardTitle"></h3><p id="riskDatasetSummary"></p></div>
           <label>Compare measure<select id="riskMetricSelect"></select></label>
         </div>
+        <p class="demo-output-note" id="riskDemoNote" hidden></p>
         <div class="profile-grid risk-patient-measures" id="riskPatientMeasures"></div>
+        <p class="disclaimer">Review prompts describe reported factors that may be associated with cardiovascular disease; they do not establish cause, diagnosis, or an individual's likelihood of disease.</p>
+        <div class="risk-profile-flags" id="riskProfileFlags" aria-live="polite"></div>
         <div class="risk-chart-wrap">
           <svg id="riskComparisonChart" role="img" aria-live="polite"></svg>
         </div>
         <div class="profile-grid risk-comparison-stats" id="riskComparisonStats"></div>
         <p class="disclaimer">This descriptive comparison shows where the entered value falls within this dataset. It is not a clinical reference range, diagnosis, validated risk score, or comparison against a matched population.</p>
       </section>
-      <div class="clinical-warning"><strong>Dataset limitation:</strong> The described Excel target (Fit, Anemia, Hypertension, Diabetes, High Cholesterol) is not a heart-disease outcome, and the listed columns do not include age or sex. This app can show supplied class labels and biomarker flags, but cannot claim to predict heart disease from that target. Train/evaluate a cardiac model only with an appropriate, clinically reviewed cardiovascular outcome dataset.</div>
+      <section class="panel reference-panel model-advanced-panel">
+        <div class="model-advanced-header">
+          <div><h3>Advanced model mode</h3><p>Review how the dataset-label classifier was trained and evaluated.</p></div>
+          <button class="secondary-button" id="modelDiagnosticsToggle" type="button" aria-expanded="false" aria-controls="modelDiagnosticsPanel">Show diagnostics</button>
+        </div>
+        <div id="modelDiagnosticsPanel" hidden aria-live="polite">
+          <p id="modelDiagnosticsStatus" role="status">Model diagnostics have not been loaded.</p>
+          <div id="modelDiagnosticsContent"></div>
+        </div>
+      </section>
+      <div class="clinical-warning"><strong>Dataset limitation:</strong> The supplied CSV target (Fit, Anemia, Hypertension, Diabetes, High Cholesterol) is not a heart-disease outcome, and the file has no age or sex columns. Age and sex may be entered manually for the individual review, but cannot turn these labels into a heart-disease prediction. This prototype shows supplied labels and rule-based factor prompts only; a cardiac prediction requires an appropriate, clinically reviewed cardiovascular outcome dataset.</div>
       <div class="clinical-warning"><strong>Urgent symptoms?</strong> New or severe chest pressure/pain, shortness of breath, fainting, or stroke symptoms need emergency assessment now. Do not use this tool to triage emergencies.</div>
       <div class="info-grid">
         <article class="panel info-card"><span class="info-kicker">Coronary artery disease</span><h3>Arteries supplying the heart</h3><p>Usually develops as plaque narrows coronary arteries. Risk is shaped by age, blood pressure, cholesterol, diabetes, tobacco use, kidney disease, and family history. Diagnosis may require clinical assessment, ECG, imaging, or other tests.</p></article>
@@ -213,7 +279,7 @@
       <section class="panel reference-panel"><h3>What the available inputs can—and cannot—tell you</h3><div class="reference-columns">
         <div><h4>Risk-factor signals</h4><ul><li><b>LDL-C, non-HDL-C, ApoB:</b> atherogenic lipoproteins; interpret with the full lipid profile and clinical history.</li><li><b>Blood pressure:</b> repeated, correctly measured readings matter; one reading is not a diagnosis.</li><li><b>HbA1c / glucose:</b> help assess diabetes; confirm and interpret with clinical standards.</li><li><b>Triglycerides:</b> interpret with fasting status and the complete lipid profile.</li><li><b>Age, sex, smoking, family history:</b> inform risk assessment but do not determine an individual's outcome.</li></ul></div>
         <div><h4>Biomarkers that answer different questions</h4><ul><li><b>Troponin:</b> used to evaluate possible acute heart-muscle injury with symptoms, ECG, and serial testing—not routine long-term risk screening.</li><li><b>BNP / NT-proBNP:</b> support evaluation of suspected heart failure; not stand-alone diagnosis.</li><li><b>hs-CRP:</b> may refine prevention discussions in selected cases; nonspecific and affected by inflammation.</li><li><b>HDL-C and triglycerides:</b> belong in the overall lipid/metabolic picture; isolated values are not a disease diagnosis.</li><li><b>Haemoglobin and MCV:</b> require the lab's reference range and clinical context; this prototype does not independently classify anemia from them.</li></ul></div>
-      </div><p class="disclaimer">This prototype uses transparent review flags only. It does not calculate a validated 10-year ASCVD/heart-disease probability, establish a diagnosis, or recommend medication. Use locally applicable guidelines and clinician judgment.</p></section>
+      </div><p class="disclaimer">This prototype uses transparent factor prompts only. It does not calculate a validated 10-year ASCVD/heart-disease probability, establish a diagnosis, or recommend medication. Use locally applicable guidelines and clinician judgment.</p></section>
     </section>
 
     <section class="content app-page" id="reportsPage" hidden>
@@ -333,13 +399,13 @@
   </div>
 
   <div class="toast" id="toast" role="status"></div>
-  <aside class="agent-panel" id="agentPanel" aria-label="VITAL Hinglish assistant" aria-hidden="true">
+  <aside class="agent-panel" id="agentPanel" aria-label="VITAL multilingual assistant" aria-hidden="true">
     <header class="agent-header">
       <div class="agent-title">
         <span class="agent-avatar">
           <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.7-9.4-9.1C.9 8.1 2.7 4.8 6.1 4.1c2.2-.5 4.2.5 5.9 2.4 1.7-1.9 3.7-2.9 5.9-2.4 3.4.7 5.2 4 4.5 7.8C20.5 16.3 12 21 12 21Z"/><path d="M3.5 12h4l1.7-3.4 3 7.2 2.1-4.2h5.8"/></svg>
         </span>
-        <div><strong>VITAL Assistant</strong><small><i></i> Hinglish madad · Doctor nahi</small></div>
+        <div><strong>VITAL Health Assistant</strong><small><i></i> Health information · Clinician nahi</small></div>
       </div>
       <button class="close-button" id="closeAgentBtn" type="button" aria-label="Assistant band karein">×</button>
     </header>
@@ -353,12 +419,12 @@
       <div class="agent-message assistant">
         <span class="message-avatar">AI</span>
         <div>
-          <p>Namaste! Main VITAL hoon. Aap Hinglish mein patient record, biomarker values, review flags ya missing information ke baare mein pooch sakte hain. Main sirf aapke account ke authorized records dekh sakti hoon. Speaker button dabakar meri female voice sun sakte hain, agar aapke browser mein available ho.</p>
+          <p id="assistantWelcome">Namaste! Main VITAL hoon. Main authorized records ka summary, review prompts aur missing information samjha sakti hoon, aur common health terms ko simple zubaan mein explain kar sakti hoon. Main clinician nahi hoon: diagnosis, personal risk score, ya treatment/dawa ki salah nahi deti. Severe symptoms mein chat ka intezar na karein.</p>
           <div class="agent-actions">
             <button type="button" data-agent-action="priorities">Review ke liye records</button>
-            <button type="button" data-agent-action="review">Review checklist</button>
+            <button type="button" data-agent-action="review">Visit checklist</button>
           </div>
-          <small class="agent-disclaimer">Yeh rule-based review prompts hain, diagnosis ya validated risk score nahi.</small>
+          <small class="agent-disclaimer">Local rule-based health information · Not for diagnosis, treatment, or emergencies.</small>
         </div>
       </div>
     </div>
@@ -366,25 +432,38 @@
     <form class="agent-composer" id="agentForm">
       <div class="agent-suggestions" id="agentSuggestions">
         <button type="button" data-query="Kis record mein sabse zyada review flags hain?">Top review flags</button>
-        <button type="button" data-query="Pehle patient ka summary do">Patient summary</button>
-        <button type="button" data-query="Blood pressure ka matlab samjhao">Result samjhao</button>
+        <button type="button" data-query="Why was this patient flagged?">Why flagged?</button>
         <button type="button" data-query="Kaunsi information missing hai?">Missing details</button>
+        <button type="button" data-query="What should I ask my doctor?">Visit questions</button>
+        <button type="button" data-query="When should I seek urgent medical help?">Urgent help</button>
       </div>
+      <div class="agent-ai-controls">
+        <label class="ollama-toggle"><input id="useOllamaAI" type="checkbox" /><span>Advanced chat mode · local Ollama <small>Optional · off by default</small></span></label>
+        <label class="assistant-language-label" for="assistantLanguage">Reply / speech language
+          <select id="assistantLanguage">
+            <option value="auto">Auto-detect</option>
+            <option value="en">English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+          </select>
+        </label>
+      </div>
+      <small id="assistantModeStatus" class="agent-composer-note" role="status" aria-live="polite">Rule-based replies are in Hinglish. Language selection also sets browser speech input/output.</small>
+      <small class="agent-composer-note">When enabled, only the current message goes to Ollama on this same machine; patient records are never attached automatically. Avoid names/IDs. Local model answers can be wrong and are not medical advice.</small>
+      <small class="agent-composer-note voice-feedback" id="voiceFeedback" role="status" aria-live="polite"></small>
       <div class="composer-row">
-        <input id="agentInput" type="text" autocomplete="off" maxlength="500" aria-label="VITAL ko message bhejein" placeholder="Hinglish mein apna sawaal likhein..." />
-        <button id="voiceInputBtn" class="voice-control" type="button" aria-label="Awaaz se sawaal poochhein" aria-pressed="false" title="Awaaz se sawaal poochhein">
+        <input id="agentInput" type="text" autocomplete="off" maxlength="500" aria-label="VITAL ko message bhejein" placeholder="Hindi, English, ya Hinglish mein sawaal poochhein..." />
+        <button id="voiceInputBtn" class="voice-control" type="button" aria-label="Awaaz se sawaal poochhein" aria-describedby="voicePrivacyNote voiceFeedback" aria-pressed="false" title="Browser speech service may process voice; don't speak names or IDs">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
         </button>
-        <button id="voiceOutputBtn" class="voice-control" type="button" aria-label="Meri female awaaz chalu karein" aria-pressed="false" title="Meri female awaaz chalu karein">
+        <button id="voiceOutputBtn" class="voice-control" type="button" aria-label="Read VITAL's replies aloud" aria-pressed="false" title="Read VITAL's replies aloud">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <span id="voiceOutputLabel">Read reply</span>
         </button>
         <button type="submit" aria-label="Message bhejein" title="Message bhejein">
           <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         </button>
       </div>
-      <small class="agent-composer-note">Awaaz se input aapke browser ki speech service se process ho sakta hai. Sirf nakli ya pehchaan hataaye gaye data use karein.</small>
-      <small class="agent-composer-note voice-feedback" id="voiceFeedback" role="status" aria-live="polite"></small>
-      <small class="agent-composer-note">Emergency symptoms hon to apne local emergency number par call karein.</small>
+      <span class="sr-only" id="voicePrivacyNote">Voice input may be processed by your browser's speech service. Do not speak patient names or other identifying details.</span>
     </form>
   </aside>
   </div>
