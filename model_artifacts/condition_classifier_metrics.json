@@ -1,12 +1,21 @@
 {
   "task": "Predict the dataset-supplied Condition label from the nine biomarker columns.",
   "clinical_use": "Not a diagnosis, medical decision tool, or heart-disease predictor.",
-  "evaluation_limitations": "The held-out rows come from this same CSV. The supplied labels may be derived from marker ranges, so these metrics are not independent or clinical validation.",
+  "evaluation_limitations": "Evaluation uses a held-out fold from the same CSV, which has no patient IDs for person-level grouping. Supplied labels may be derived from biomarker values, so strong performance measures label reproduction only and is not independent or clinical validation.",
   "dataset_rows": 25000,
+  "unique_biomarker_profiles": 25000,
   "train_rows": 20000,
   "test_rows": 5000,
   "random_state": 42,
   "stratified_test_split": 0.2,
+  "validation_method": "One 5-fold stratified grouped holdout fold; hyperparameters selected with 5-fold stratified grouped cross-validation on the training partition. Identical biomarker profiles are kept in the same fold.",
+  "cross_validation": {
+    "folds": 5,
+    "search_iterations": 8,
+    "selection_metric": "balanced_accuracy",
+    "best_balanced_accuracy_mean": 1.0,
+    "best_balanced_accuracy_std": 0.0
+  },
   "class_counts": {
     "Anemia": 868,
     "Diabetes": 3052,
@@ -18,10 +27,11 @@
     "Anemia": 174,
     "Diabetes": 610,
     "Fit": 3600,
-    "High_Cholesterol": 265,
-    "Hypertension": 351
+    "High_Cholesterol": 264,
+    "Hypertension": 352
   },
   "majority_class_baseline_accuracy": 0.72,
+  "test_majority_class_baseline_accuracy": 0.72,
   "accuracy": 1.0,
   "balanced_accuracy": 1.0,
   "macro_f1": 1.0,
@@ -48,13 +58,13 @@
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "support": 265
+      "support": 264
     },
     "Hypertension": {
       "precision": 1.0,
       "recall": 1.0,
       "f1": 1.0,
-      "support": 351
+      "support": 352
     }
   },
   "confusion_matrix_labels": [
@@ -90,7 +100,7 @@
       0,
       0,
       0,
-      265,
+      264,
       0
     ],
     [
@@ -98,7 +108,7 @@
       0,
       0,
       0,
-      351
+      352
     ]
   ],
   "features": [
@@ -114,5 +124,12 @@
   ],
   "target": "Condition",
   "model": "ExtraTreesClassifier",
+  "model_selection": "RandomizedSearchCV",
+  "best_parameters": {
+    "n_estimators": 100,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt",
+    "max_depth": 20
+  },
   "scikit_learn_version": "1.10.0"
 }

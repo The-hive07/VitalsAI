@@ -13,6 +13,8 @@ from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
 from typing import Any, Iterator
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 import joblib
 import mysql.connector
@@ -57,6 +59,10 @@ limiter = Limiter(
 
 
 class DatabaseUnavailable(RuntimeError):
+    pass
+
+
+class OllamaUnavailable(RuntimeError):
     pass
 
 
@@ -124,6 +130,105 @@ def database_cursor() -> Iterator[tuple[Any, Any]]:
 
 def api_error(message: str, status: int):
     return jsonify({"error": message}), status
+
+
+def request_local_ollama_reply(message: str, language: str) -> tuple[str, str]:
+    model = os.getenv("OLLAMA_MODEL", "qwen2.5:3b").strip()
+    if not model or len(model) > 100 or any(ord(character) < 33 for character in model):
+        raise OllamaUnavailable("OLLAMA_MODEL must be a non-empty model name of at most 100 characters.")
+
+    language_instructions = {
+        "auto": (
+            "Reply in the same language as the user. For Hindi, use clear Hindi in Devanagari; "
+            "for English, use clear English. For mixed Hindi and English, use natural Hinglish."
+        ),
+        "en": "Reply entirely in clear, plain English. Do not include Hindi or Hinglish.",
+        "hi": (
+            "Reply entirely in clear Hindi using Devanagari script. Keep standard medical names "
+            "and abbreviations where appropriate; do not use Hinglish or switch to English."
+        ),
+    }
+    if language not in language_instructions:
+        raise ValueError("language must be auto, en, or hi.")
+
+    system_prompt = (
+        "You are VITAL, a cautious health-information assistant, not a clinician. "
+        "Use a warm, calm, professional tone and answer the general question directly in simple "
+        "language. When useful, organize the reply into a short explanation and practical questions "
+        "to discuss with a clinician. Avoid alarmist or falsely reassuring language, and never invent "
+        "citations or sources. Provide brief general education only. Do not diagnose, estimate an "
+        "individual's disease probability, interpret a patient's record, or prescribe, start, stop, "
+        "or change medicines or doses. The user's current message is the only context; do not claim "
+        "access to records. "
+        "Do not repeat names or other identifiers from the message. If the user reports current "
+        "chest pain or pressure, severe breathing difficulty, fainting, or stroke signs, tell them "
+        "to call their local emergency number now and not wait for this chat. For other new or "
+        "worsening symptoms, advise contacting a qualified clinician promptly. If uncertain, say "
+        "so and suggest an appropriate clinician. Never invent test values, sources, or certainty. "
+        + language_instructions[language]
+    )
+    request_body = json.dumps({
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": message},
+        ],
+        "stream": False,
+        "options": {"temperature": 0.2, "num_predict": 320},
+    }).encode("utf-8")
+    ollama_request = Request(
+        "http://127.0.0.1:11434/api/chat",
+        data=request_body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urlopen(ollama_request, timeout=45) as response:
+            response_body = response.read(1_000_001)
+    except HTTPError as error:
+        if error.code == 404:
+            raise OllamaUnavailable(
+                f"Ollama could not find model '{model}'. Start Ollama and run `ollama pull {model}`."
+            ) from error
+        raise OllamaUnavailable(f"Ollama returned HTTP {error.code}.") from error
+    except (URLError, TimeoutError, OSError) as error:
+        raise OllamaUnavailable(
+            "Could not reach local Ollama at 127.0.0.1:11434. Start Ollama and try again."
+        ) from error
+
+    if len(response_body) > 1_000_000:
+        raise OllamaUnavailable("Ollama returned an unexpectedly large response.")
+    try:
+        payload = json.loads(response_body)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise OllamaUnavailable("Ollama returned invalid JSON.") from error
+    assistant_message = payload.get("message") if isinstance(payload, dict) else None
+    reply = assistant_message.get("content") if isinstance(assistant_message, dict) else None
+    if not isinstance(reply, str) or not reply.strip():
+        raise OllamaUnavailable("Ollama returned an empty response.")
+    return reply.strip(), model
+
+
+def ollama_request_needs_rule_engine(message: str) -> bool:
+    rule_only_topics = re.compile(
+        r"\b(?:patient|record|profile|summary|missing|review flags?|diagnos\w*|"
+        r"prescri\w*|medication|medicine|dosage|dose|pill|दवा|गोली|start taking|stop taking|"
+        r"risk score|probability|palpitations?|fainting|dizziness|swelling)\b|"
+        r"\b(?:should|can|may)\s+i\s+(?:start|stop|take|change|increase|reduce)\b|"
+        r"\bis it safe to\s+(?:start|stop|take)\b|"
+        r"\b(my|personal|mera|meri|mere)\b.{0,35}\b(risk|chance|probability)\b|"
+        r"(?:मेरा|मेरी|मेरे|मुझे|मैं).{0,35}(?:जोखिम|संभावना|रिस्क)|"
+        r"\b(?:my|i have|i've|i am|i'm|mera|meri|mere)\b.{0,80}\b(?:symptoms?|blood pressure|bp|ldl|hdl|cholesterol|triglycerides|glucose|hba1c|a1c|bmi)\b|"
+        r"\b(?:blood pressure|bp|ldl|hdl|cholesterol|triglycerides|glucose|hba1c|a1c|bmi)\b.{0,80}\b(?:my|i have|i've|i am|i'm|mera|meri|mere)\b|"
+        r"(?:मेरा|मेरी|मेरे|मुझे|मैं).{0,80}(?:symptoms?|blood pressure|bp|ldl|hdl|cholesterol|triglycerides|glucose|hba1c|a1c|bmi|लक्षण|ब्लड प्रेशर|एलडीएल|एचडीएल|कोलेस्ट्रॉल|ट्राइग्लिसराइड|ग्लूकोज़|शुगर|एचबीए1सी|बीएमआई)|"
+        r"chest pain|chest pressure|chest discomfort|shortness of breath|"
+        r"trouble breathing|difficulty breathing|stroke signs|heart attack|one-sided weakness|"
+        r"sudden confusion|सीने में दर्द|छाती में दर्द|सीने पर दबाव|सांस लेने में तकलीफ|"
+        r"सांस फूलना|बेहोशी|हार्ट अटैक|स्ट्रोक के संकेत",
+        re.IGNORECASE,
+    )
+    return bool(rule_only_topics.search(message))
 
 
 def login_required(handler):
@@ -358,6 +463,55 @@ def static_asset(asset: str):
     return send_from_directory(ROOT, asset)
 
 
+@app.get("/api/model-metrics")
+def model_metrics():
+    metrics_path = ROOT / "model_artifacts" / "condition_classifier_metrics.json"
+    try:
+        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        app.logger.error("Could not load condition classifier metrics: %s", error)
+        return api_error("Model diagnostics are unavailable.", 503)
+    if not isinstance(metrics, dict):
+        app.logger.error("Condition classifier metrics must be a JSON object.")
+        return api_error("Model diagnostics are unavailable.", 503)
+
+    fields = (
+        "task",
+        "clinical_use",
+        "evaluation_limitations",
+        "dataset_rows",
+        "unique_biomarker_profiles",
+        "train_rows",
+        "test_rows",
+        "validation_method",
+        "cross_validation",
+        "class_counts",
+        "test_class_counts",
+        "majority_class_baseline_accuracy",
+        "test_majority_class_baseline_accuracy",
+        "accuracy",
+        "balanced_accuracy",
+        "macro_f1",
+        "per_class",
+        "confusion_matrix_labels",
+        "confusion_matrix",
+        "features",
+        "target",
+        "model",
+        "model_selection",
+        "best_parameters",
+        "scikit_learn_version",
+    )
+    missing_fields = set(fields).difference(metrics)
+    if missing_fields:
+        app.logger.error(
+            "Condition classifier metrics are missing required fields: %s",
+            ", ".join(sorted(missing_fields)),
+        )
+        return api_error("Model diagnostics are unavailable.", 503)
+    return jsonify({field: metrics[field] for field in fields if field in metrics})
+
+
 @app.post("/api/predict-condition")
 @limiter.limit("30 per minute")
 def predict_condition():
@@ -379,6 +533,32 @@ def predict_condition():
         "target": condition_model_bundle["target_column"],
         "notice": "This predicts the dataset-provided Condition label, not a medical diagnosis or heart-disease outcome.",
     })
+
+
+@app.post("/api/assistant/ollama")
+@limiter.limit("6 per minute")
+def ollama_assistant():
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return api_error("Provide a JSON object with a message and language.", 400)
+    message = body.get("message")
+    if not isinstance(message, str) or not message.strip() or len(message) > 1200:
+        return api_error("Message must contain 1 to 1,200 characters.", 400)
+    language = body.get("language", "auto")
+    if not isinstance(language, str) or language not in {"auto", "en", "hi"}:
+        return api_error("Language must be auto, en, or hi.", 400)
+    if ollama_request_needs_rule_engine(message):
+        return api_error(
+            "This topic stays with the local safety-aware assistant. Do not send patient-record or urgent-care questions to Ollama.",
+            400,
+        )
+
+    try:
+        reply, model = request_local_ollama_reply(message.strip(), language)
+    except OllamaUnavailable as error:
+        app.logger.warning("Local Ollama request failed: %s", error)
+        return api_error(str(error), 503)
+    return jsonify({"reply": reply, "model": model, "language": language})
 
 
 @app.get("/api/auth/csrf")

@@ -37,6 +37,16 @@ class ConditionPredictionTests(unittest.TestCase):
         self.assertEqual(payload["target"], "Condition")
         self.assertIn("not a medical diagnosis", payload["notice"])
 
+    def test_serves_advanced_model_diagnostics(self):
+        response = self.client.get("/api/model-metrics")
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.get_json()
+        self.assertEqual(payload["target"], "Condition")
+        self.assertEqual(payload["cross_validation"]["folds"], 5)
+        self.assertEqual(len(payload["confusion_matrix"]), len(payload["confusion_matrix_labels"]))
+        self.assertIn("not a diagnosis", payload["clinical_use"].lower())
+
     def test_rejects_missing_or_non_numeric_features(self):
         missing_feature = dict(self.sample)
         missing_feature.pop("MCV")
